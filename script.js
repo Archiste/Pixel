@@ -122,52 +122,53 @@ document.querySelectorAll("canvas[data-sprite]").forEach((canvas) => {
   });
 });
 
+/* ---------- Livre d'or (Supabase) ---------- */
+
+const SB_URL = "https://jbcblhocjbxuegdgirfu.supabase.co";
+const SB_KEY = "sb_publishable_4i7KatTZhnF0v-Ev_eYKVg_m6-B-xZC";
+const GB_API = SB_URL + "/rest/v1/guestbook";
+const GB_HEADERS = { apikey: SB_KEY, "Content-Type": "application/json" };
+
 const guestbookForm = $("guestbookForm");
 const guestbookEntries = $("guestbookEntries");
 const guestbookNotice = $("guestbookNotice");
 
-function readGuestbook() {
-  let saved;
-  try {
-    saved = localStorage.getItem("guestbook");
-  } catch (error) {
-    if (!(error instanceof DOMException)) throw error;
-    guestbookNotice.textContent = "Impossible d'accéder au livre d'or de ce navigateur.";
-    return null;
-  }
-
-  let entries;
-  try {
-    entries = saved ? JSON.parse(saved) : [];
-  } catch (error) {
-    if (!(error instanceof SyntaxError)) throw error;
-    guestbookNotice.textContent = "Les messages enregistrés du livre d'or sont illisibles.";
-    return null;
-  }
-  if (!Array.isArray(entries) || !entries.every((entry) =>
-    entry && typeof entry.name === "string" && typeof entry.message === "string"
-  )) {
-    guestbookNotice.textContent = "Les messages enregistrés du livre d'or sont invalides.";
-    return null;
-  }
-  return entries;
-}
-
 function renderGuestbook(entries) {
   guestbookEntries.replaceChildren();
+  if (!entries.length) {
+    const empty = document.createElement("li");
+    empty.textContent = "aucun message, sois le premier !";
+    guestbookEntries.append(empty);
+    return;
+  }
   entries.forEach((entry) => {
     const item = document.createElement("li");
     const name = document.createElement("strong");
+    const date = document.createElement("span");
     const message = document.createElement("p");
     name.textContent = entry.name;
+    date.className = "small";
+    date.textContent = " - " + new Date(entry.created_at).toLocaleDateString("fr-FR");
     message.textContent = entry.message;
-    item.append(name, message);
+    item.append(name, date, message);
     guestbookEntries.append(item);
   });
 }
 
-renderGuestbook(readGuestbook() || []);
-guestbookForm.addEventListener("submit", (event) => {
+async function loadGuestbook() {
+  try {
+    const res = await fetch(
+      GB_API + "?select=name,message,created_at&order=created_at.desc&limit=50",
+      { headers: GB_HEADERS }
+    );
+    if (!res.ok) throw new Error(res.status);
+    renderGuestbook(await res.json());
+  } catch (error) {
+    guestbookNotice.textContent = "Impossible de charger les messages du livre d'or.";
+  }
+}
+
+guestbookForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const name = $("guestName").value.trim();
   const message = $("guestMessage").value.trim();
@@ -175,20 +176,34 @@ guestbookForm.addEventListener("submit", (event) => {
     guestbookNotice.textContent = "Remplis ton nom et ton message.";
     return;
   }
-  const entries = readGuestbook();
-  if (!entries) return;
-  entries.push({ name, message });
-  try {
-    localStorage.setItem("guestbook", JSON.stringify(entries));
-  } catch (error) {
-    if (!(error instanceof DOMException)) throw error;
-    guestbookNotice.textContent = "Impossible d'enregistrer ton message dans ce navigateur.";
+
+  let last = 0;
+  try { last = Number(localStorage.getItem("guestbookLast") || 0); } catch (e) {}
+  if (Date.now() - last < 30000) {
+    guestbookNotice.textContent = "Attends un peu avant de renvoyer un message ;)";
     return;
   }
-  renderGuestbook(entries);
-  guestbookForm.reset();
-  guestbookNotice.textContent = "Message ajouté au livre d'or.";
+
+  guestbookNotice.textContent = "Envoi...";
+  try {
+    const res = await fetch(GB_API, {
+      method: "POST",
+      headers: { ...GB_HEADERS, Prefer: "return=minimal" },
+      body: JSON.stringify({ name, message }),
+    });
+    if (!res.ok) throw new Error(res.status);
+    try { localStorage.setItem("guestbookLast", Date.now()); } catch (e) {}
+    guestbookForm.reset();
+    guestbookNotice.textContent = "Message ajouté au livre d'or.";
+    loadGuestbook();
+  } catch (error) {
+    guestbookNotice.textContent = "Impossible d'envoyer ton message.";
+  }
 });
+
+loadGuestbook();
+
+/* ---------- Reste du site ---------- */
 
 $("todo").addEventListener("click", (e) => {
   if (e.target.tagName === "LI") e.target.classList.toggle("done");
@@ -399,83 +414,3 @@ function drawMatrix() {
 
 startMatrix();
 addEventListener("resize", startMatrix);
-
-
-const SB_URL = "https://jbcblhocjbxuegdgirfu.supabase.co";
-const SB_KEY = "sb_publishable_4i7KatTZhnF0v-Ev_eYKVg_m6-B-xZC";
-const GB_API = SB_URL + "/rest/v1/guestbook";
-const GB_HEADERS = { apikey: SB_KEY, "Content-Type": "application/json" };
-
-const guestbookForm = $("guestbookForm");
-const guestbookEntries = $("guestbookEntries");
-const guestbookNotice = $("guestbookNotice");
-
-function renderGuestbook(entries) {
-  guestbookEntries.replaceChildren();
-  if (!entries.length) {
-    const empty = document.createElement("li");
-    empty.textContent = "aucun message, sois le premier !";
-    guestbookEntries.append(empty);
-    return;
-  }
-  entries.forEach((entry) => {
-    const item = document.createElement("li");
-    const name = document.createElement("strong");
-    const date = document.createElement("span");
-    const message = document.createElement("p");
-    name.textContent = entry.name;
-    date.className = "small";
-    date.textContent = " - " + new Date(entry.created_at).toLocaleDateString("fr-FR");
-    message.textContent = entry.message;
-    item.append(name, date, message);
-    guestbookEntries.append(item);
-  });
-}
-
-async function loadGuestbook() {
-  try {
-    const res = await fetch(
-      GB_API + "?select=name,message,created_at&order=created_at.desc&limit=50",
-      { headers: GB_HEADERS }
-    );
-    if (!res.ok) throw new Error(res.status);
-    renderGuestbook(await res.json());
-  } catch (error) {
-    guestbookNotice.textContent = "Impossible de charger les messages du livre d'or.";
-  }
-}
-
-guestbookForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const name = $("guestName").value.trim();
-  const message = $("guestMessage").value.trim();
-  if (!name || !message) {
-    guestbookNotice.textContent = "Remplis ton nom et ton message.";
-    return;
-  }
-
-  let last = 0;
-  try { last = Number(localStorage.getItem("guestbookLast") || 0); } catch (e) {}
-  if (Date.now() - last < 30000) {
-    guestbookNotice.textContent = "Attends un peu avant de renvoyer un message ;)";
-    return;
-  }
-
-  guestbookNotice.textContent = "Envoi...";
-  try {
-    const res = await fetch(GB_API, {
-      method: "POST",
-      headers: { ...GB_HEADERS, Prefer: "return=minimal" },
-      body: JSON.stringify({ name, message }),
-    });
-    if (!res.ok) throw new Error(res.status);
-    try { localStorage.setItem("guestbookLast", Date.now()); } catch (e) {}
-    guestbookForm.reset();
-    guestbookNotice.textContent = "Message ajouté au livre d'or.";
-    loadGuestbook();
-  } catch (error) {
-    guestbookNotice.textContent = "Impossible d'envoyer ton message.";
-  }
-});
-
-loadGuestbook();
