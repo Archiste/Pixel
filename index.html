@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Archiste — Pixel</title>
+  <link rel="icon" type="image/svg+xml" href="test.jpg">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="wrap">
+
+  <aside class="col">
+    <h2>profil</h2>
+    <div class="profile">
+      <div class="avatar-wrap">
+        <img id="avatar" src="avatar.png" alt="photo">
+        <span id="dot" class="dot off"></span>
+      </div>
+      <div class="pseudo">archiste</div>
+      <div id="statusLabel" class="statuslabel">hors ligne</div>
+    </div>
+
+    <h2>navigation</h2>
+    <ul class="nav">
+      <li><a href="#about" data-target="about">★ à propos</a></li>
+      <li><a href="#site-map" data-target="site-map">★ plan du site</a></li>
+      <li><a href="#gallery" data-target="gallery">★ galerie</a></li>
+      <li><a href="#buttons" data-target="buttons">★ boutons</a></li>
+      <li><a href="#guestbook" data-target="guestbook">★ livre d'or</a></li>
+    </ul>
+
+    <h2>cmatrix</h2>
+    <div class="screen">
+      <canvas id="matrix"></canvas>
+    </div>
+
+    <h2>liens</h2>
+    <div class="buttons88">
+      <a href="#" class="b88 alt">best<br>viewed ★</a>
+    </div>
+  </aside>
+
+  <main class="col center">
+    <canvas id="banner" width="160" height="56"></canvas>
+
+    <section class="page" id="about" data-page>
+      <h2>à propos du site</h2>
+      <p>
+        Hello ici il y a des trucs très simples :
+        une horloge, un compteur de visites, une liste de choses à faire…
+        tout est fait à la main en html, css et js. il sera mis à jour quand j'aurai envie c'est pour tester un  stytle different comme le pixel art :DD
+      </p>
+      <h2>journal des mises à jour</h2>
+      <ul class="log">
+        <li><b>20/11/26</b> - création du site</li>
+        <li><b>28/11/26</b> - ajout de l'horloge et du compteur</li>
+        <li><b>28/11/26</b> - Publication du site</li>
+        <li><b>bientôt</b> - galerie + boutons</li>
+      </ul>
+      <div class="divider">✦ ★ ✦ ★ ✦ ★ ✦ ★ ✦ ★ ✦ ★ ✦ ★ ✦ ★ ✦ ★ ✦ ★</div>
+      <h2>à faire</h2>
+      <ul class="todo" id="todo">
+        <li>refaire la page à propos</li>
+        <li class="done">créer le site</li>
+        <li>ajouter une galerie</li>
+        <li>choisir un nouveau thème</li>
+      </ul>
+      <p class="small">(clique sur une ligne pour la cocher)</p>
+    </section>
+
+    <section class="page" id="site-map" data-page hidden>
+      <h2>plan du site</h2>
+      <ul class="site-map">
+        <li><a href="#about" data-target="about">à propos</a></li>
+        <li><a href="#gallery" data-target="gallery">galerie</a></li>
+        <li><a href="#buttons" data-target="buttons">boutons</a></li>
+        <li><a href="#guestbook" data-target="guestbook">livre d'or</a></li>
+      </ul>
+    </section>
+
+    <section class="page" id="gallery" data-page hidden>
+      <h2>galerie pixel</h2>
+      <div class="gallery">
+      </div>
+    </section>
+
+    <section class="page" id="buttons" data-page hidden>
+      <h2>boutons</h2>
+      <p>(TEST).</p>
+      <div class="buttons88 page-buttons">
+        <a href="#about" data-target="about" class="b88">pixel<br>love</a>
+        <a href="#gallery" data-target="gallery" class="b88 alt">best<br>viewed ★</a>
+      </div>
+    </section>
+
+    <section class="page" id="guestbook" data-page hidden>
+      <h2>livre d'or</h2>
+      <form id="guestbookForm" class="guestbook-form">
+        <label for="guestName">ton nom</label>
+        <input id="guestName" name="name" maxlength="30" required>
+        <label for="guestMessage">ton message</label>
+        <textarea id="guestMessage" name="message" maxlength="300" required></textarea>
+        <button class="btn" type="submit">signer le livre</button>
+      </form>
+      <p id="guestbookNotice" class="small" aria-live="polite"></p>
+      <ul id="guestbookEntries" class="guestbook-entries"></ul>
+    </section>
+  </main>
+
+  <aside class="col">
+    <h2>Heure</h2>
+    <div class="clockbox">
+      <div id="clock">00:00:00</div>
+      <div id="date"></div>
+    </div>
+    <p class="small">tu es le visiteur n°</p>
+    <div class="counter" id="counter"></div>
+    <button class="btn" id="mode">12H / 24H</button>
+
+    <h2>en ce moment..</h2>
+    <div class="now">
+      <h3>je pense à..</h3>
+      <p>qu'il est temps de prendre un café.</p>
+    </div>
+    <div class="now">
+      <h3>j'écoute..</h3>
+      <p> rien, nada.</p>
+    </div>
+    <div class="now">
+      <h3>je regarde..</h3>
+      <p>Youtube</p>
+    </div>
+
+    <h2>audio</h2>
+    <div class="screen">
+      <canvas id="viz" width="80" height="40"></canvas>
+      <div class="track" id="track">♪ One That Carries Solitude</div>
+      <div class="ctrl">
+        <label class="btn mini" for="file">autre mp3 (EN TEST)</label>
+        <input type="file" id="file" accept="audio/*" hidden>
+        <button class="btn mini" id="play">▶</button>
+      </div>
+      <audio id="player" preload="metadata" loop></audio>
+    </div>
+  </aside>
+
+  <footer class="copyright">© 2026 archiste</footer>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
