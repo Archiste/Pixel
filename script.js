@@ -121,9 +121,6 @@ document.querySelectorAll("canvas[data-sprite]").forEach((canvas) => {
     }
   });
 });
-
-/* ---------- Livre d'or (Supabase) ---------- */
-
 const SB_URL = "https://jbcblhocjbxuegdgirfu.supabase.co";
 const SB_KEY = "sb_publishable_4i7KatTZhnF0v-Ev_eYKVg_m6-B-xZC";
 const GB_API = SB_URL + "/rest/v1/guestbook";
@@ -202,8 +199,6 @@ guestbookForm.addEventListener("submit", async (event) => {
 });
 
 loadGuestbook();
-
-/* ---------- Reste du site ---------- */
 
 $("todo").addEventListener("click", (e) => {
   if (e.target.tagName === "LI") e.target.classList.toggle("done");
