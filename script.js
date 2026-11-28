@@ -399,3 +399,6 @@ function drawMatrix() {
 
 startMatrix();
 addEventListener("resize", startMatrix);
+
+const SB_URL = "https://jbcblhocjbxuegdgirfu.supabase.co/rest/v1/";
+const SB_KEY = "sb_publishable_4i7KatTZhnF0v-Ev_eYKVg_m6-B-xZC";
