@@ -400,6 +400,7 @@ function drawMatrix() {
 startMatrix();
 addEventListener("resize", startMatrix);
 
+
 const SB_URL = "https://jbcblhocjbxuegdgirfu.supabase.co";
 const SB_KEY = "sb_publishable_4i7KatTZhnF0v-Ev_eYKVg_m6-B-xZC";
 const GB_API = SB_URL + "/rest/v1/guestbook";
